@@ -40,6 +40,19 @@ MIN_TEMP = 14
 MAX_TEMP = 30
 
 
+def _heaterfan_speed(fan_speed: object) -> str | None:
+    """Return the HEATERFAN speed 1-10 as a string, or None if it is not one."""
+    if fan_speed is None or isinstance(fan_speed, bool):
+        return None
+    try:
+        number = float(fan_speed)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if not number.is_integer() or not 1 <= number <= 10:
+        return None
+    return str(int(number))
+
+
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
@@ -131,9 +144,7 @@ class HomeWizardClimateEntity(ClimateEntity):
                 return FAN_HIGH
         if self._isHEATERFAN:
             # HEATERFAN uses fan_speed as integer (1-10 cool, 1-4 heat)
-            fs = self._device_web_socket.last_state.fan_speed
-            if fs is not None:
-                return str(int(fs))
+            return _heaterfan_speed(self._device_web_socket.last_state.fan_speed)
         if self._device_web_socket.last_state.fan_speed == 'low':
             return FAN_LOW
         if self._device_web_socket.last_state.fan_speed == 'med':
