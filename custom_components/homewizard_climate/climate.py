@@ -36,6 +36,9 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 
+MIN_TEMP = 14
+MAX_TEMP = 30
+
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
@@ -102,7 +105,7 @@ class HomeWizardClimateEntity(ClimateEntity):
         return self._device_web_socket.device.name
 
     @property
-    def current_temperature(self) -> int:
+    def native_current_temperature(self) -> int:
         """Return the current temperature."""
         if self._isAIRCOOLER or self._isFAN:
             return None
@@ -292,7 +295,7 @@ class HomeWizardClimateEntity(ClimateEntity):
         return [HVACMode.HEAT, HVACMode.COOL, HVACMode.OFF]
 
     @property
-    def temperature_unit(self):
+    def native_temperature_unit(self):
         """Return the current temperature unit."""
         return UnitOfTemperature.CELSIUS
 
@@ -302,24 +305,14 @@ class HomeWizardClimateEntity(ClimateEntity):
         return 1
 
     @property
-    def target_temperature_high(self) -> float:
-        """Return the highest possible target temperature."""
-        return 30
-
-    @property
-    def target_temperature_low(self) -> float:
-        """Return the lowest possible target temperature."""
-        return 14
-
-    @property
     def min_temp(self) -> float:
         """Return the minimum possible temperature."""
-        return self.target_temperature_low
+        return MIN_TEMP
 
     @property
     def max_temp(self) -> float:
         """Return the maximum possible temperature."""
-        return self.target_temperature_high
+        return MAX_TEMP
 
     @property
     def target_humidity(self) -> float:
@@ -337,7 +330,7 @@ class HomeWizardClimateEntity(ClimateEntity):
         raise NotImplementedError()
 
     @property
-    def target_temperature(self) -> float:
+    def native_target_temperature(self) -> float:
         """Return the current target temperature."""
         if self._isDEHUMID or self._isAIRCOOLER or self._isFAN:
             raise NotImplementedError()
