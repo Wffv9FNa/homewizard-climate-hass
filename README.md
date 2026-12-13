@@ -33,6 +33,16 @@ All changes are backwards-compatible — existing device types are unaffected.
 4. Restart Home Assistant.
 5. Add the integration from **Settings → Devices & Services** with your HomeWizard credentials.
 
+## Running the tests
+
+The tests run inside the Home Assistant image, so no local Python environment is needed. From the repository root (PowerShell):
+
+```
+docker run --rm --entrypoint sh -v "F:/Claude/clones/homewizard-climate-hass:/work" -w /work homeassistant/home-assistant:2026.12.2 -c "pip install -q --root-user-action=ignore pytest && python -m pytest tests -q"
+```
+
+Expected result: `4 passed`. The tests use a fake websocket and open no network connection.
+
 ## Credits
 
 Based on the fork by [giuseppe99barchetta](https://github.com/giuseppe99barchetta/homewizard-climate-hass), which is itself a fork of the original integration by [dennis1804](https://github.com/dennis1804/homewizard-climate-hass). All credit for the core integration, WebSocket protocol implementation, and support for other device types belongs to the original authors.
